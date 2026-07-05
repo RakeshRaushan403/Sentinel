@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL | Architecture &amp; Ethos</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=IBM+Plex+Sans:wght@300;400;600&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom Serif emphasis for long-form */
+        .editorial-dropcap::first-letter {
+            float: left;
+            font-family: 'EB Garamond', serif;
+            font-size: 5rem;
+            line-height: 4rem;
+            padding-right: 12px;
+            padding-top: 4px;
+            color: #AC8752; /* accent-bronze */
+        }
+        .grain-overlay {
+            background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+            pointer-events: none;
+        }
+    </style>
+<!-- Tailwind Config Execution -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-error": "#ffffff",
+                "surface-tint": "#5f5e59",
+                "on-primary-fixed-variant": "#474742",
+                "accent-bronze": "#AC8752",
+                "on-background": "#1c1c17",
+                "surface-bright": "#fdf9f1",
+                "surface-base": "#F4F0E8",
+                "secondary": "#725a3e",
+                "primary": "#040403",
+                "surface": "#fdf9f1",
+                "tertiary-fixed": "#f0e1c8",
+                "inverse-on-surface": "#f4f0e8",
+                "surface-container-lowest": "#ffffff",
+                "outline-variant": "#c8c7be",
+                "error": "#ba1a1a",
+                "surface-variant": "#e6e2da",
+                "on-tertiary-container": "#90846f",
+                "on-secondary": "#ffffff",
+                "tertiary": "#070400",
+                "secondary-container": "#fbdab6",
+                "on-tertiary-fixed": "#221b0b",
+                "surface-muted": "#E8DFCF",
+                "on-primary-fixed": "#1c1c18",
+                "on-surface": "#1c1c17",
+                "primary-container": "#1e1e1a",
+                "surface-container-low": "#f7f3eb",
+                "on-primary": "#ffffff",
+                "tertiary-fixed-dim": "#d3c5ad",
+                "on-error-container": "#93000a",
+                "on-primary-container": "#878680",
+                "border-subtle": "#D5C7AF",
+                "primary-fixed": "#e5e2db",
+                "surface-dim": "#dddad2",
+                "surface-container-highest": "#e6e2da",
+                "primary-fixed-dim": "#c9c6c0",
+                "error-container": "#ffdad6",
+                "on-tertiary": "#ffffff",
+                "tertiary-container": "#241d0e",
+                "background": "#fdf9f1",
+                "outline": "#787770",
+                "on-secondary-fixed": "#281803",
+                "inverse-surface": "#31302b",
+                "on-tertiary-fixed-variant": "#4f4633",
+                "on-secondary-fixed-variant": "#584328",
+                "surface-container-high": "#ece8e0",
+                "text-main": "#2B2A27",
+                "secondary-fixed": "#feddb9",
+                "inverse-primary": "#c9c6c0",
+                "on-secondary-container": "#765e41",
+                "secondary-fixed-dim": "#e0c19e",
+                "surface-container": "#f1ede5",
+                "on-surface-variant": "#474740"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "gutter": "32px",
+                "unit": "8px",
+                "margin-mobile": "24px",
+                "margin-desktop": "64px",
+                "section-gap": "120px",
+                "container-max": "1440px"
+            },
+            "fontFamily": {
+                "body-lg": ["inter"],
+                "display-lg": ["ebGaramond"],
+                "headline-md": ["ebGaramond"],
+                "label-caps": ["ibmPlexSans"],
+                "headline-xl": ["ebGaramond"],
+                "body-md": ["inter"],
+                "label-md": ["inter"]
+            },
+            "fontSize": {
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "500"}],
+                "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                "label-caps": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                "headline-xl": ["48px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-text-main font-body-md overflow-x-hidden">
+<div class="fixed inset-0 grain-overlay opacity-20 z-[9999] pointer-events-none"></div>
+<!-- TopNavBar Component -->
+<nav class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
+<div class="flex justify-between items-center px-margin-desktop py-unit max-w-container-max mx-auto">
+<span class="font-headline-xl text-headline-xl tracking-tighter text-primary">SENTINEL</span>
+<div class="hidden md:flex items-center space-x-gutter">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Analyze</a>
+<a class="font-label-caps text-label-caps text-primary border-b border-primary pb-1" href="#">Architecture</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Evidence</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Research</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Documentation</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">About</a>
+</div>
+<div class="flex items-center space-x-4">
+<button class="material-symbols-outlined text-primary" data-icon="terminal">terminal</button>
+<button class="bg-primary text-on-primary px-6 py-2 font-label-caps text-label-caps rounded hover:opacity-90 transition-all active:scale-[0.99]">
+                    Start Investigation
+                </button>
+</div>
+</div>
+</nav>
+<!-- Hero Section: Historical Storytelling -->
+<header class="pt-40 pb-section-gap px-margin-desktop max-w-container-max mx-auto">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<div class="md:col-span-8">
+<p class="font-label-caps text-label-caps text-accent-bronze mb-4">THE FOUNDATION STORY</p>
+<h1 class="font-display-lg text-display-lg mb-unit">Restoring the <br/>Fractured Record.</h1>
+</div>
+<div class="md:col-span-12 mt-unit">
+<div class="w-full h-[600px] bg-surface-muted overflow-hidden relative group">
+<div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-700 z-10"></div>
+<img class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="A grand, museum-style wide shot of an ancient library interior with high arched ceilings and towering wooden bookshelves, bathed in soft golden afternoon light. In the foreground, a modern, ultra-thin holographic display shows glowing golden data streams, representing the fusion of heritage knowledge and advanced forensic AI. The atmosphere is quiet, intellectual, and deeply authoritative." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhjkKkTtMT9vYE431qWD9rnUCw7GHR6Od9jrxUjhxv8nm1wvkvpdw2IQd2P2Mm1WQfASdeQ3nx2x9rwJwGGyTs-nKkvPJjF8rc9DKdfm-PesA2H5nxRyy8h76ZsKlwmxXIWFwCwGeG6V_gW85WbGlzD9yURXZo-mUOqt3b99ol9mwGzq2IQcqRZCUrLhdWWLUkO9Nzd8K-Sq7l5kWf8eo5iOe_KhHfcZ60JZaGz0hHd2xPB42Ws2AHdQ09NCL6rrerVCU6hyhvWlE"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Mission Statement: Long-form Editorial -->
+<section class="py-section-gap px-margin-desktop max-w-[900px] mx-auto text-left">
+<p class="font-label-caps text-label-caps text-accent-bronze mb-8">MISSION &amp; ETHOS</p>
+<div class="editorial-dropcap font-body-lg text-body-lg text-on-surface-variant space-y-gutter">
+<p>In an era defined by the rapid dissolution of objective reality, the SENTINEL project was conceived not as a mere tool, but as a digital archive of truth. Our lineage traces back to the early principles of forensic science, where the preservation of the chain of custody was paramount. We apply these classical rigors to the chaotic landscape of modern misinformation.</p>
+<p>Our mandate is simple yet profound: to provide the infrastructure for intellectual honesty. We do not judge the narrative; we measure the integrity of its architecture. By leveraging high-precision neural networks alongside traditional linguistic analysis, SENTINEL dissects the fabric of digital content to reveal the hidden seams where truth has been manipulated.</p>
+<p class="italic text-primary border-l-2 border-accent-bronze pl-6 py-2">"The ultimate goal of SENTINEL is to create a world where information is once again a stable currency of public discourse."</p>
+</div>
+</section>
+<!-- Architecture Section: Data Flow Through AI -->
+<section class="bg-surface-muted py-section-gap border-y border-border-subtle">
+<div class="px-margin-desktop max-w-container-max mx-auto">
+<div class="mb-gutter text-center">
+<h2 class="font-headline-xl text-headline-xl mb-4">The Forensic Pipeline</h2>
+<p class="font-body-md text-on-surface-variant max-w-2xl mx-auto">Our multi-layered architecture ensures that every byte of analyzed data undergoes a rigorous verification cycle before being committed to the ledger.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mt-section-gap">
+<!-- Layer 1: Ingestion -->
+<div class="flex flex-col space-y-4">
+<div class="h-[300px] bg-white border border-border-subtle p-unit relative overflow-hidden group">
+
+<div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-3 border border-border-subtle z-20">
+<span class="font-label-caps text-label-caps">L-01: SIGNAL INGESTION</span>
+</div>
+</div>
+<h3 class="font-headline-md text-headline-md">High-Fidelity Capture</h3>
+<p class="text-on-surface-variant">The process begins with the raw capture of metadata and lexical signals across diverse platforms, preserving the original context without alteration.</p>
+</div>
+<!-- Layer 2: Analysis -->
+<div class="flex flex-col space-y-4">
+<div class="h-[300px] bg-white border border-border-subtle p-unit relative overflow-hidden">
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-full h-px bg-accent-bronze opacity-30 absolute top-1/2"></div>
+<div class="w-px h-full bg-accent-bronze opacity-30 absolute left-1/2"></div>
+<div class="grid grid-cols-4 gap-2">
+<div class="w-2 h-2 bg-primary animate-pulse"></div>
+<div class="w-2 h-2 bg-primary delay-75 animate-pulse"></div>
+<div class="w-2 h-2 bg-primary delay-150 animate-pulse"></div>
+<div class="w-2 h-2 bg-primary delay-300 animate-pulse"></div>
+</div>
+</div>
+<div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-3 border border-border-subtle z-20">
+<span class="font-label-caps text-label-caps">L-02: NEURAL TRIAGE</span>
+</div>
+</div>
+<h3 class="font-headline-md text-headline-md">Linguistic Forensics</h3>
+<p class="text-on-surface-variant">Proprietary AI models analyze semantic variance, looking for the tell-tale markers of synthetic generation and cross-domain narrative manipulation.</p>
+</div>
+<!-- Layer 3: Consensus -->
+<div class="flex flex-col space-y-4">
+<div class="h-[300px] bg-white border border-border-subtle p-unit relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A minimalist architectural diagram rendered in thin, precise golden lines on a cream paper-textured background. The diagram shows complex nodes and pathways representing a secure blockchain-inspired consensus mechanism for data truth. The lighting is subtle and ambient, giving it a blueprint-meets-fine-art feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCys_YMs1ROxlHoqb0NJCYqG_IQD8RjnCzH09SGbvTKCHT0EQUG3qKNh0zonZPZ_1nXt40GByXJ6HM5kZzy1HoWRWvCOrLS1RQ7PyburmBeLkg6U0wJBwmF8KcovAbB1bQnllgy2G68k3fFln9OyhseJ1GLA8zX6of9uiIH8-15COE_hW9Gm-pcLrXirgOJ99ohIdSkyXd3yKu12_ceKpUeOJAJC6WVKFI9VTtfJZKLqj1aRzHXfu436POX3fZ7lNq54AqsqQV1lck"/>
+<div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-3 border border-border-subtle z-20">
+<span class="font-label-caps text-label-caps">L-03: IMMUTABLE LEDGER</span>
+</div>
+</div>
+<h3 class="font-headline-md text-headline-md">Truth Validation</h3>
+<p class="text-on-surface-variant">Findings are hashed and committed to our forensic logs, ensuring a permanent, tamper-proof record of the investigation for future researchers.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Research Goals & Future Work -->
+<section class="py-section-gap px-margin-desktop max-w-container-max mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<div class="lg:col-span-5 sticky top-32">
+<p class="font-label-caps text-label-caps text-accent-bronze mb-4">THE HORIZON</p>
+<h2 class="font-display-lg text-display-lg mb-gutter leading-tight">Research &amp; <br/>Evolution.</h2>
+<div class="p-8 bg-primary text-on-primary">
+<p class="font-label-caps text-label-caps mb-4 opacity-70">CURRENT FOCUS</p>
+<p class="font-body-lg text-body-lg italic">"Decentralizing truth verification through distributed forensic nodes."</p>
+</div>
+</div>
+<div class="lg:col-span-7 space-y-section-gap">
+<div class="space-y-6">
+<span class="text-accent-bronze font-label-caps tracking-[0.2em]">01 / SEMANTIC STABILITY</span>
+<h4 class="font-headline-md text-headline-md">Contextual Drift Monitoring</h4>
+<p class="text-on-surface-variant font-body-lg">We are developing longitudinal models that track how core facts are eroded over time as they move through different media ecosystems, creating a "decay score" for information reliability.</p>
+<div class="h-[1px] w-full bg-border-subtle"></div>
+</div>
+<div class="space-y-6">
+<span class="text-accent-bronze font-label-caps tracking-[0.2em]">02 / DISTRIBUTED AUTHENTICITY</span>
+<h4 class="font-headline-md text-headline-md">Peer-to-Peer Verification</h4>
+<p class="text-on-surface-variant font-body-lg">The next evolution of SENTINEL involves opening our verification protocols to academic institutions worldwide, creating a global mesh network of investigative rigor.</p>
+<div class="h-[1px] w-full bg-border-subtle"></div>
+</div>
+<div class="space-y-6">
+<span class="text-accent-bronze font-label-caps tracking-[0.2em]">03 / ETHICAL BOTTLE-NECKING</span>
+<h4 class="font-headline-md text-headline-md">Bias Dampening Models</h4>
+<p class="text-on-surface-variant font-body-lg">A critical research goal is the creation of "neutralizing layers" within our LLMs that actively subtract ideological flavoring from factual analysis reporting.</p>
+<div class="h-[1px] w-full bg-border-subtle"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer Component -->
+<footer class="bg-surface-base border-t border-border-subtle mt-section-gap">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-section-gap max-w-container-max mx-auto">
+<div class="md:col-span-1">
+<span class="font-headline-xl text-headline-xl text-primary block mb-4">SENTINEL</span>
+<p class="text-on-surface-variant text-label-caps">EST. 2024 / FORENSIC LABS</p>
+</div>
+<div class="flex flex-col space-y-4">
+<h5 class="font-label-caps text-label-caps text-primary">RESOURCES</h5>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">Methodology</a>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">API Access</a>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">Case Files</a>
+</div>
+<div class="flex flex-col space-y-4">
+<h5 class="font-label-caps text-label-caps text-primary">LEGAL</h5>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">Ethics &amp; Bias</a>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant font-body-md hover:text-accent-bronze hover:underline underline-offset-4 transition-all" href="#">Contact Lab</a>
+</div>
+<div class="flex flex-col space-y-4">
+<h5 class="font-label-caps text-label-caps text-primary">JOURNAL</h5>
+<p class="text-on-surface-variant font-body-md">Subscribe to our quarterly research briefing on information integrity.</p>
+<div class="flex border-b border-primary">
+<input class="bg-transparent border-none focus:ring-0 w-full font-label-caps text-label-caps px-0" placeholder="Email Address" type="email"/>
+<button class="material-symbols-outlined p-2" data-icon="arrow_forward">arrow_forward</button>
+</div>
+</div>
+<div class="md:col-span-4 pt-gutter flex flex-col md:flex-row justify-between items-center text-on-surface-variant text-label-caps">
+<span>© 2024 SENTINEL FORENSIC INTELLIGENCE. ALL RIGHTS RESERVED.</span>
+<div class="flex space-x-6 mt-4 md:mt-0">
+<span class="text-accent-bronze font-bold">VERIFIED TRUTH</span>
+<span>PROTOCOL 88-21</span>
+</div>
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interactions for scrolling reveals
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-8');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section > div').forEach(el => {
+            el.classList.add('transition-all', 'duration-1000', 'opacity-0', 'translate-y-8');
+            observer.observe(el);
+        });
+    </script>
+</body></html>

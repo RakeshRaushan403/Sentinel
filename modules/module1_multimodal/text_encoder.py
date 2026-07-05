@@ -2,15 +2,26 @@
 # SENTINEL — Text Branch
 # Converts article text into a 768-dimensional meaning vector using RoBERTa
 
-from transformers import RobertaTokenizer, RobertaModel
+from pathlib import Path
+from transformers import RobertaTokenizer, RobertaModel, RobertaForSequenceClassification
 import torch
+
+_SENTINEL_ROOT   = Path(__file__).resolve().parent.parent.parent
+_FINETUNED_PATH  = _SENTINEL_ROOT / "models" / "roberta_welfake"
 
 class TextEncoder:
     def __init__(self):
-        # Load pre-trained RoBERTa
-        self.tokenizer = RobertaTokenizer.from_pretrained('roberta-base')
-        self.model = RobertaModel.from_pretrained('roberta-base')
-        self.model.eval()  # inference mode — no training yet
+        if _FINETUNED_PATH.exists() and any(_FINETUNED_PATH.iterdir()):
+            # Fine-tuned weights available — extract encoder from classifier model
+            print("  [TextEncoder] Loading fine-tuned weights from roberta_welfake")
+            self.tokenizer = RobertaTokenizer.from_pretrained(str(_FINETUNED_PATH))
+            clf = RobertaForSequenceClassification.from_pretrained(str(_FINETUNED_PATH))
+            self.model = clf.roberta  # base encoder only
+        else:
+            print("  [TextEncoder] Fine-tuned weights not found — using roberta-base")
+            self.tokenizer = RobertaTokenizer.from_pretrained('roberta-base')
+            self.model = RobertaModel.from_pretrained('roberta-base')
+        self.model.eval()
 
     def encode(self, text: str) -> torch.Tensor:
         """

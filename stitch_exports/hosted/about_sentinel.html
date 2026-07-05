@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>About SENTINEL | Forensic Intelligence Unit</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .pipeline-line {
+            width: 2px;
+            background: linear-gradient(to bottom, #d8e3fb, #111c2d, #d8e3fb);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        
+        /* Background Shader Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05; /* Kept very subtle for research aesthetic */
+            pointer-events: none;
+        }
+
+        /* Entrance Animations */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Micro-interactions */
+        .difference-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .difference-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 10px 30px -10px rgba(57, 128, 244, 0.15);
+            border-color: rgba(57, 128, 244, 0.4);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-secondary-container": "#54647a",
+                        "on-primary-container": "#7c839b",
+                        "background": "#f9f9ff",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#d8e2ff",
+                        "surface-container-highest": "#d8e3fb",
+                        "on-secondary": "#ffffff",
+                        "surface-container": "#e7eeff",
+                        "on-surface": "#111c2d",
+                        "on-secondary-fixed": "#0b1c30",
+                        "primary-container": "#131b2e",
+                        "surface-container-low": "#f0f3ff",
+                        "primary": "#000000",
+                        "on-error": "#ffffff",
+                        "on-background": "#111c2d",
+                        "tertiary-container": "#001a42",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#45464d",
+                        "tertiary": "#000000",
+                        "primary-fixed-dim": "#bec6e0",
+                        "on-tertiary-container": "#3980f4",
+                        "surface": "#f9f9ff",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#bec6e0",
+                        "surface-bright": "#f9f9ff",
+                        "on-primary-fixed": "#131b2e",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "outline-variant": "#c6c6cd",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "surface-variant": "#d8e3fb",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-tertiary-fixed-variant": "#004395",
+                        "on-tertiary-fixed": "#001a42",
+                        "outline": "#76777d",
+                        "error": "#ba1a1a",
+                        "secondary": "#505f76",
+                        "surface-container-high": "#dee8ff",
+                        "error-container": "#ffdad6",
+                        "inverse-surface": "#263143",
+                        "surface-dim": "#cfdaf2",
+                        "primary-fixed": "#dae2fd",
+                        "surface-tint": "#565e74",
+                        "inverse-on-surface": "#ecf1ff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "tertiary-fixed-dim": "#adc6ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "base": "4px",
+                        "2xl": "48px",
+                        "md": "16px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "3xl": "64px",
+                        "margin-desktop": "40px",
+                        "xs": "4px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-secondary-container selection:text-on-secondary-container relative">
+<!-- Background Shader -->
+<canvas id="bg-canvas"></canvas>
+<!-- Top Navigation Bar -->
+<header class="bg-surface-container-lowest/80 backdrop-blur-md border-b border-outline-variant fixed top-0 w-full z-50">
+<nav class="flex justify-between items-center w-full px-gutter max-w-7xl mx-auto h-16">
+<div class="flex items-center gap-xl">
+<span class="text-headline-md font-headline-md font-black tracking-tighter text-on-surface">SENTINEL</span>
+<div class="hidden md:flex items-center gap-lg">
+<a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors duration-200" href="#">Analyze</a>
+<a class="text-on-tertiary-container border-b-2 border-on-tertiary-container pb-1 font-bold font-label-md text-label-md" href="#">About</a>
+<a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors duration-200" href="#">Architecture</a>
+<a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors duration-200" href="#">Evidence</a>
+<a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors duration-200" href="#">Docs</a>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<span class="text-label-sm font-label-sm px-sm py-xs bg-surface-container-high rounded border border-outline-variant flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
+                    Local AI Active
+                </span>
+</div>
+</nav>
+</header>
+<main class="pt-2xl pb-3xl px-gutter max-w-7xl mx-auto relative z-10">
+<!-- Hero / Header Section -->
+<section class="mt-3xl mb-2xl">
+<div class="max-w-3xl">
+<h1 class="text-display-lg font-display-lg text-primary mb-md tracking-tight">The Forensic Core of News Analysis</h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant">SENTINEL is an evidentiary synthesis platform designed to protect high-integrity information networks from synthetic deception and coordinated misinformation.</p>
+</div>
+</section>
+<!-- Section 1: What Is SENTINEL? -->
+<section class="mb-3xl reveal-on-scroll">
+<div class="bento-grid">
+<div class="col-span-12 md:col-span-8 bg-surface-container-lowest border border-outline-variant p-xl rounded-lg">
+<h2 class="text-headline-md font-headline-md mb-md">What Is SENTINEL?</h2>
+<p class="text-body-md font-body-md text-on-surface-variant mb-lg leading-relaxed">
+                        SENTINEL is not a simple fact-checker. It is a multi-signal detection engine that treats information like forensic evidence. By cross-referencing textual claims against multimodal assets (images/video), historical archives, and relational knowledge graphs, SENTINEL builds a comprehensive "Confidence Vector" for every narrative.
+                    </p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="fingerprint">fingerprint</span>
+<div>
+<h4 class="font-bold text-on-surface">Forensic Extraction</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Automatically isolates verifiable claims from subjective rhetoric.</p>
+</div>
+</div>
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="hub">hub</span>
+<div>
+<h4 class="font-bold text-on-surface">Signal Synthesis</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Fuses diverse data streams into a singular high-fidelity report.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 bg-primary-container text-on-primary-container p-xl rounded-lg flex flex-col justify-between overflow-hidden relative">
+<div class="relative z-10">
+<h3 class="text-headline-sm font-headline-sm text-white mb-sm">Objective Authority</h3>
+<p class="text-body-sm font-body-sm opacity-80">Built for analysts who require precision over performance.</p>
+</div>
+<div class="absolute bottom-0 right-0 w-full h-1/2 opacity-20">
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: The Problem -->
+<section class="mb-3xl py-2xl bg-surface-container-low -mx-gutter px-gutter rounded-xl reveal-on-scroll">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row gap-2xl items-center">
+<div class="flex-1">
+<span class="text-label-md font-label-md text-error bg-error-container/10 px-sm py-xs mb-md inline-block border border-error/20">THE VULNERABILITY</span>
+<h2 class="text-headline-lg font-headline-lg mb-md">Why Text Analysis Fails</h2>
+<p class="text-body-md font-body-md text-on-surface-variant mb-md">
+                            Traditional NLP-based truth-seeking relies on semantics—looking at <i>how</i> a claim is phrased. Modern deception, however, uses "Context Collisions":
+                        </p>
+<ul class="space-y-md">
+<li class="flex items-start gap-md">
+<span class="material-symbols-outlined text-error mt-1" data-icon="broken_image">broken_image</span>
+<p class="text-body-md font-body-md"><strong>Image Reuse:</strong> Genuine photos from past conflicts recycled to "prove" current events.</p>
+</li>
+<li class="flex items-start gap-md">
+<span class="material-symbols-outlined text-error mt-1" data-icon="rule">rule</span>
+<p class="text-body-md font-body-md"><strong>Claim Contradictions:</strong> Statements that are internally logical but factually impossible within known geographic or temporal constraints.</p>
+</li>
+<li class="flex items-start gap-md">
+<span class="material-symbols-outlined text-error mt-1" data-icon="tactic">tactic</span>
+<p class="text-body-md font-body-md"><strong>Information Washing:</strong> Laundering a false claim through multiple reputable-looking synthetic sources.</p>
+</li>
+</ul>
+</div>
+<div class="flex-1 w-full aspect-video rounded-lg overflow-hidden border border-outline-variant shadow-lg relative">
+<img class="w-full h-full object-cover grayscale brightness-75 hover:grayscale-0 transition-all duration-700" data-alt="A cinematic, high-detail macro shot of a complex circuit board with glowing blue and red data pathways. The lighting is low-key and dramatic, casting sharp shadows and highlighting the metallic textures. The visual style is forensic and high-tech, evoking the feeling of a digital autopsy or deep data investigation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYh76whtgBvdOsZVSu7mptWKOYDd3CSQF5A_hyGhX-Y8IH4lX5N1jWp7rc0SHqVp6M7Tt6qUbQTeu5viulBac8qhnpCU5NipKMm8F6UXNIgvNHl0ZS6KZ-dDBqvte69HPk9t4sGonzvfv4gI-jH5eL-G4WW7xAyzvG0OlTdkeKC21TlYXkdSUukfgCALdclalcQSajkQH8a7mKPunxjFFusNaITQQXVR4-yyPP1MS2vjNsiv7nY6DoAXmg22M0ZseB9vf08jPFLVNR"/>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="p-lg bg-background/90 border border-outline-variant backdrop-blur-sm rounded-lg flex items-center gap-md">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+<span class="text-label-md font-label-md text-on-surface">Detection Gap Identified</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: The SENTINEL Difference -->
+<section class="mb-3xl">
+<h2 class="text-headline-lg font-headline-lg mb-2xl text-center">The SENTINEL Difference</h2>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-lg">
+<!-- Signal 1 -->
+<div class="difference-card p-lg bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-on-tertiary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-3xl mb-md text-on-tertiary-container" data-icon="camera">camera</span>
+<h3 class="text-headline-sm font-headline-sm mb-xs">Multimodal</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Simultaneous analysis of text, image EXIF, and video keyframes to ensure visual claims match the narrative context.</p>
+</div>
+<!-- Signal 2 -->
+<div class="difference-card p-lg bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-on-tertiary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-3xl mb-md text-on-tertiary-container" data-icon="database">database</span>
+<h3 class="text-headline-sm font-headline-sm mb-xs">Live RAG</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Retrieval-Augmented Generation using a proprietary whitelist of 4,000 global verified archives for real-time grounding.</p>
+</div>
+<!-- Signal 3 -->
+<div class="difference-card p-lg bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-on-tertiary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-3xl mb-md text-on-tertiary-container" data-icon="account_tree">account_tree</span>
+<h3 class="text-headline-sm font-headline-sm mb-xs">Graph Analysis</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Maps relationships between entities to detect coordinated bot-net propagation and synthetic consensus patterns.</p>
+</div>
+<!-- Signal 4 -->
+<div class="difference-card p-lg bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-on-tertiary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-3xl mb-md text-on-tertiary-container" data-icon="gavel">gavel</span>
+<h3 class="text-headline-sm font-headline-sm mb-xs">Constitutional AI</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Evaluates information against a rigid "Constitution of Evidence," removing partisan bias and emotional sentiment.</p>
+</div>
+</div>
+</section>
+<!-- Section 4: How The Pipeline Works -->
+<section class="mb-3xl reveal-on-scroll">
+<div class="text-center mb-2xl">
+<h2 class="text-headline-lg font-headline-lg">Analysis Pipeline</h2>
+<p class="text-on-surface-variant mt-sm">A vertical view of the forensic processing chain.</p>
+</div>
+<div class="relative max-w-4xl mx-auto py-lg">
+<!-- Center Line -->
+<div class="absolute left-1/2 top-0 bottom-0 pipeline-line hidden md:block"></div>
+<!-- Step 1 -->
+<div class="relative flex flex-col md:flex-row items-center mb-2xl">
+<div class="flex-1 md:text-right md:pr-xl mb-md md:mb-0">
+<h4 class="text-headline-sm font-headline-sm">Ingestion &amp; Sanitization</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">URL, text, or file upload is stripped of metadata noise and formatted for signal extraction.</p>
+</div>
+<div class="z-10 w-12 h-12 bg-on-surface text-white rounded-full flex items-center justify-center font-bold border-4 border-background">1</div>
+<div class="flex-1 md:pl-xl"></div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex flex-col md:flex-row items-center mb-2xl">
+<div class="flex-1 md:pr-xl"></div>
+<div class="z-10 w-12 h-12 bg-on-surface text-white rounded-full flex items-center justify-center font-bold border-4 border-background">2</div>
+<div class="flex-1 md:pl-xl mt-md md:mt-0">
+<h4 class="text-headline-sm font-headline-sm">Claim Deconstruction</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">SENTINEL breaks the input into "Atomic Claims"—the smallest unit of verifiable information.</p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex flex-col md:flex-row items-center mb-2xl">
+<div class="flex-1 md:text-right md:pr-xl mb-md md:mb-0">
+<h4 class="text-headline-sm font-headline-sm">Relational Search</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Cross-referencing claims against the Graph and RAG engines to find support or refutation.</p>
+</div>
+<div class="z-10 w-12 h-12 bg-on-surface text-white rounded-full flex items-center justify-center font-bold border-4 border-background">3</div>
+<div class="flex-1 md:pl-xl"></div>
+</div>
+<!-- Step 4 -->
+<div class="relative flex flex-col md:flex-row items-center">
+<div class="flex-1 md:pr-xl"></div>
+<div class="z-10 w-12 h-12 bg-on-tertiary-container text-white rounded-full flex items-center justify-center font-bold border-4 border-background">4</div>
+<div class="flex-1 md:pl-xl mt-md md:mt-0">
+<h4 class="text-headline-sm font-headline-sm text-on-tertiary-container">Verdict Synthesis</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Final weighted confidence score generated with full evidentiary transparency and source citations.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Status & Limitations -->
+<section class="mb-2xl border-t border-outline-variant pt-2xl">
+<div class="bg-surface-container-low/80 backdrop-blur-sm p-xl rounded-lg border border-outline-variant">
+<div class="flex flex-col md:flex-row gap-xl">
+<div class="md:w-1/3">
+<h2 class="text-headline-sm font-headline-sm mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" data-icon="verified">verified</span>
+                            Research Protocol
+                        </h2>
+<div class="p-md bg-background border border-outline-variant rounded">
+<div class="flex justify-between items-center mb-sm">
+<span class="text-label-sm font-label-sm">Current Accuracy</span>
+<span class="text-label-sm font-label-sm font-bold text-on-tertiary-container">94.2%</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-on-tertiary-container h-full w-[94%]"></div>
+</div>
+</div>
+</div>
+<div class="md:w-2/3">
+<h3 class="font-bold mb-sm">Transparency Disclosure</h3>
+<p class="text-body-md font-body-md text-on-surface-variant leading-relaxed mb-lg">
+                            SENTINEL is currently in <strong>Forensic Alpha</strong>. It is designed as a decision-support tool for human analysts, not a replacement for investigative journalism. The system may encounter "novel deception" techniques not yet cataloged in our graph. Users should always verify the final "Verdict Evidence" link before publishing or acting on intelligence.
+                        </p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+<div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                                Limits: Real-time latency (30-60s)
+                            </div>
+<div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                                Domain: Political &amp; Social Forensic only
+                            </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant relative z-10">
+<div class="flex justify-between items-center w-full px-gutter py-md max-w-7xl mx-auto">
+<div class="flex flex-col gap-xs">
+<span class="font-label-md font-bold text-on-surface">SENTINEL</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant">© 2024 SENTINEL AI Systems. Forensic Intelligence Unit.</p>
+</div>
+<div class="flex gap-lg">
+<a class="text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm transition-colors" href="#">Documentation</a>
+<a class="text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm transition-colors" href="#">System Status</a>
+<a class="text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm transition-colors" href="#">Privacy Protocol</a>
+</div>
+</div>
+</footer>
+<!-- Side Navigation (Mobile Overlay) -->
+<div class="fixed inset-0 bg-black/50 z-[60] hidden md:hidden" id="mobile-nav">
+<aside class="bg-surface-container-low w-64 h-full flex flex-col p-md gap-sm transition-transform duration-300 transform -translate-x-full" id="mobile-aside">
+<div class="flex items-center justify-between mb-lg">
+<span class="font-headline-sm text-on-surface font-bold">SENTINEL</span>
+<button class="material-symbols-outlined" onclick="toggleMobileNav()">close</button>
+</div>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-md font-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md p-sm bg-secondary-container text-on-secondary-container font-bold rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+<span class="text-label-md font-label-md">About</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="troubleshoot">troubleshoot</span>
+<span class="text-label-md font-label-md">Investigations</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="text-label-md font-label-md">Network Map</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="text-label-md font-label-md">Source Audit</span>
+</a>
+</aside>
+</div>
+<!-- Mobile Trigger -->
+<button class="md:hidden fixed bottom-md right-md bg-primary text-white w-12 h-12 rounded-full shadow-lg z-50 flex items-center justify-center" onclick="toggleMobileNav()">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<script>
+    // Background Shader Implementation
+    const canvas = document.getElementById('bg-canvas');
+    const gl = canvas.getContext('webgl');
+
+    const vertexShaderSource = `
+        attribute vec2 position;
+        varying vec2 v_texCoord;
+        void main() {
+            v_texCoord = position * 0.5 + 0.5;
+            v_texCoord.y = 1.0 - v_texCoord.y;
+            gl_Position = vec4(position, 0.0, 1.0);
+        }
+    `;
+
+    const fragmentShaderSource = `
+        precision highp float;
+        varying vec2 v_texCoord;
+        uniform float u_time;
+        uniform vec2 u_resolution;
+
+        float noise(vec2 p) {
+            return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+        }
+
+        void main() {
+            vec2 uv = v_texCoord;
+            vec3 color1 = vec3(0.0588, 0.0902, 0.1647);
+            vec3 color2 = vec3(0.0941, 0.1490, 0.2314);
+            
+            float t = u_time * 0.15;
+            vec2 movement = vec2(sin(t), cos(t)) * 0.1;
+            float n = noise(uv * 3.0 + movement);
+            
+            float f = 0.0;
+            f += 0.5 * sin(uv.x * 2.0 + u_time * 0.2);
+            f += 0.3 * cos(uv.y * 3.0 - u_time * 0.1);
+            
+            vec3 finalColor = mix(color1, color2, clamp(f + n * 0.1, 0.0, 1.0));
+            float scanline = sin(uv.y * 400.0 + u_time * 2.0) * 0.02;
+            finalColor += scanline;
+            
+            gl_FragColor = vec4(finalColor, 1.0);
+        }
+    `;
+
+    function createShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return shader;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vertexShaderSource));
+    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource));
+    gl.linkProgram(program);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    const positionLocation = gl.getAttribLocation(program, 'position');
+    const timeLocation = gl.getUniformLocation(program, 'u_time');
+    const resolutionLocation = gl.getUniformLocation(program, 'u_resolution');
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function render(time) {
+        gl.useProgram(program);
+        gl.enableVertexAttribArray(positionLocation);
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(timeLocation, time * 0.001);
+        gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // Navigation and Entrance Animations
+    function toggleMobileNav() {
+        const overlay = document.getElementById('mobile-nav');
+        const aside = document.getElementById('mobile-aside');
+        if (overlay.classList.contains('hidden')) {
+            overlay.classList.remove('hidden');
+            setTimeout(() => aside.classList.remove('-translate-x-full'), 10);
+        } else {
+            aside.classList.add('-translate-x-full');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(section => {
+        observer.observe(section);
+    });
+</script>
+</body></html>

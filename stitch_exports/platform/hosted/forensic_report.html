@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL | Case #8821 Forensic Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=IBM+Plex+Sans:wght@100;200;300;400;500;600;700&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom Scrollbar for Heritage Aesthetic */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F4F0E8; }
+        ::-webkit-scrollbar-thumb { background: #AC8752; }
+
+        /* Micro-interactions */
+        .evidence-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px -10px rgba(28, 28, 23, 0.04);
+        }
+    </style>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "surface-tint": "#5f5e59",
+                        "accent-bronze": "#AC8752",
+                        "on-background": "#1c1c17",
+                        "surface-bright": "#fdf9f1",
+                        "surface-base": "#F4F0E8",
+                        "secondary": "#725a3e",
+                        "primary": "#040403",
+                        "surface": "#fdf9f1",
+                        "surface-muted": "#E8DFCF",
+                        "on-primary": "#ffffff",
+                        "border-subtle": "#D5C7AF",
+                        "on-surface-variant": "#474740",
+                        "outline-variant": "#c8c7be"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "32px",
+                        "unit": "8px",
+                        "margin-mobile": "24px",
+                        "margin-desktop": "64px",
+                        "section-gap": "120px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["inter"],
+                        "headline-md": ["ebGaramond"],
+                        "label-caps": ["ibmPlexSans"],
+                        "headline-xl": ["ebGaramond"],
+                        "body-md": ["inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "label-caps": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "headline-xl": ["48px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface-bright text-text-main font-body-md selection:bg-accent-bronze/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
+<div class="flex justify-between items-center px-margin-desktop py-4 max-w-container-max mx-auto">
+<div class="font-headline-xl text-headline-xl tracking-tighter text-primary">SENTINEL</div>
+<div class="hidden md:flex items-center space-x-8">
+<a class="text-primary border-b border-primary pb-1 font-label-caps text-label-caps" href="#">Analyze</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Architecture</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Evidence</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Research</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Documentation</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">About</a>
+</div>
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined text-primary cursor-pointer">terminal</span>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-caps text-label-caps hover:opacity-90 active:scale-[0.99] transition-all">
+                    Start Investigation
+                </button>
+</div>
+</div>
+</nav>
+<div class="flex pt-20">
+<!-- SideNavBar (Forensic Mode) -->
+<aside class="hidden md:flex h-screen w-80 sticky top-20 left-0 bg-surface-muted border-r border-border-subtle flex-col p-8 space-y-8">
+<div>
+<div class="font-label-caps text-label-caps text-accent-bronze mb-1">Investigation Active</div>
+<div class="font-headline-md text-headline-md text-primary">Case #8821</div>
+<div class="font-body-md text-on-surface-variant opacity-70">Forensic Analysis Mode</div>
+</div>
+<nav class="flex flex-col space-y-2">
+<button class="flex items-center space-x-3 p-3 bg-primary text-on-primary rounded-lg transition-transform hover:translate-x-1">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-caps text-label-caps">Article Metadata</span>
+</button>
+<button class="flex items-center space-x-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 transition-transform hover:translate-x-1">
+<span class="material-symbols-outlined">source</span>
+<span class="font-label-caps text-label-caps">Source Info</span>
+</button>
+<button class="flex items-center space-x-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 transition-transform hover:translate-x-1">
+<span class="material-symbols-outlined text-accent-bronze">receipt_long</span>
+<span class="font-label-caps text-label-caps">Forensic Logs</span>
+</button>
+<button class="flex items-center space-x-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 transition-transform hover:translate-x-1">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="font-label-caps text-label-caps">Chain of Custody</span>
+</button>
+<button class="flex items-center space-x-3 p-3 text-on-surface-variant hover:bg-surface-variant/50 transition-transform hover:translate-x-1">
+<span class="material-symbols-outlined">ios_share</span>
+<span class="font-label-caps text-label-caps">Export</span>
+</button>
+</nav>
+<div class="mt-auto pt-8 border-t border-border-subtle">
+<button class="w-full border border-primary text-primary py-3 rounded-lg font-label-caps text-label-caps hover:bg-primary/5 transition-colors">
+                    New Analysis
+                </button>
+</div>
+</aside>
+<!-- Main Investigation Canvas -->
+<main class="flex-1 px-margin-desktop py-12 max-w-[1100px] mx-auto">
+<!-- Verdict Banner -->
+<section class="mb-section-gap relative overflow-hidden bg-primary p-12 rounded-xl text-on-primary border border-primary shadow-2xl">
+<!-- Atmospheric Background Shader -->
+
+<div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+<div class="space-y-4">
+<div class="inline-flex items-center space-x-2 bg-error px-3 py-1 rounded-full text-[10px] font-label-caps tracking-widest uppercase">Critical Threat Detected</div>
+<h1 class="font-headline-xl text-headline-xl leading-tight">Verdict: HIGH PROBABILITY OF MISINFORMATION</h1>
+<p class="font-body-lg text-primary-fixed/80 max-w-2xl italic">
+                            SENTINEL cross-referenced 42 unique data points. Analysis confirms coordinated inorganic amplification with direct multimodal visual manipulation.
+                        </p>
+</div>
+<div class="flex flex-col items-center">
+<div class="relative w-32 h-32 flex items-center justify-center">
+<svg class="absolute inset-0 transform -rotate-90">
+<circle cx="64" cy="64" fill="none" r="60" stroke="rgba(255,255,255,0.1)" stroke-width="4"></circle>
+<circle cx="64" cy="64" fill="none" r="60" stroke="#AC8752" stroke-dasharray="376.99" stroke-dashoffset="22.6" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="text-center">
+<span class="block font-headline-md text-headline-md">94%</span>
+<span class="block font-label-caps text-[10px] opacity-60">CONFIDENCE</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-8 border-t border-white/10 flex flex-col md:flex-row gap-6">
+<div class="flex-1">
+<span class="font-label-caps text-label-caps text-accent-bronze">RECOMMENDATION</span>
+<p class="mt-2 font-body-md text-primary-fixed">Restrict propagation until fact-check completion. Mandatory context injection for platform distributors.</p>
+</div>
+<div class="flex gap-4">
+<button class="bg-surface-bright text-primary px-8 py-3 font-label-caps text-label-caps hover:bg-accent-bronze hover:text-white transition-all">Flag for Review</button>
+<button class="border border-white/30 text-white px-8 py-3 font-label-caps text-label-caps hover:bg-white/10 transition-all">Dismiss Case</button>
+</div>
+</div>
+</section>
+<!-- Forensic Modules Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Multimodal Analysis Card -->
+<div class="evidence-card bg-surface p-8 border border-border-subtle transition-all duration-300 flex flex-col">
+<div class="flex justify-between items-start mb-6">
+<div class="font-label-caps text-label-caps text-accent-bronze">MODULE 01: MULTIMODAL DISCREPANCY</div>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="relative w-full h-48 bg-surface-muted rounded mb-6 overflow-hidden">
+<img class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" data-alt="A forensic side-by-side comparison of a viral photo and its original metadata-linked source. The original shows a peaceful town square in warm evening light, while the manipulated version has added smoke and high-contrast dramatic shadows to simulate a conflict. Red heat-map overlays highlight the pixels that were digitally altered using AI generative tools." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWiBQqZxB7DNuRJV17ohooHHXVwPHNRusa08XBgnEV_4zKRMJQu4YzdvYmfgUyHpMs8M3Xo1XH1Vt8IBhZTqflCMJRNi0qMIFNcnIF43Ow9lSwvZvUtgJqNUnYYA08SdI2NthjTDnklSXtxMtpb5zo-eXpU-2PlmYzW61AQwrgULBewrWq8HcDH66G3fMpGSj5DE65MwXIy9aCf4BOu4CS2TYG3ROI9YQD_3zg67yN8bOGDso6kCIpyyJxWCAwPP9-S8WCTYHLDWY"/>
+</div>
+<h3 class="font-headline-md text-2xl text-primary mb-4">Semantic Drift Detected</h3>
+<p class="font-body-md text-on-surface-variant mb-6">The image metadata suggests the photo was captured in 2018 (Prague), while the post text claims it depicts current events in 2024 (Kyiv). Digital artifacting suggests shadow interpolation.</p>
+<div class="mt-auto">
+<div class="w-full h-[2px] bg-border-subtle relative">
+<div class="absolute top-0 left-0 h-full bg-accent-bronze w-[88%]"></div>
+</div>
+<div class="flex justify-between mt-2 font-label-caps text-[10px]">
+<span>DISCREPANCY SCORE</span>
+<span class="text-accent-bronze">88% (HIGH)</span>
+</div>
+</div>
+</div>
+<!-- Claim Verification Card -->
+<div class="evidence-card bg-surface p-8 border border-border-subtle transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="font-label-caps text-label-caps text-accent-bronze">MODULE 02: CLAIM VERIFICATION</div>
+<span class="material-symbols-outlined">fact_check</span>
+</div>
+<div class="space-y-4 mb-8">
+<div class="p-4 bg-surface-muted border-l-2 border-error">
+<span class="font-label-caps text-[10px] text-error mb-1 block">CLAIM UNDER SCRUTINY</span>
+<p class="font-body-md italic">"Central Bank reserves have been entirely liquidated as of Tuesday morning."</p>
+</div>
+<div class="flex items-start space-x-3">
+<span class="material-symbols-outlined text-accent-bronze text-sm mt-1">account_balance</span>
+<div class="font-body-md text-sm text-on-surface-variant">Sourced counter-evidence from Reuters, Bloomberg, and Official Gov Gazettes.</div>
+</div>
+</div>
+<h3 class="font-headline-md text-2xl text-primary mb-4">Source Adjudication</h3>
+<div class="space-y-2">
+<div class="flex items-center justify-between py-2 border-b border-border-subtle/50">
+<span class="font-body-md text-sm">Reuters Intelligence</span>
+<span class="bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">CONTRADICTS</span>
+</div>
+<div class="flex items-center justify-between py-2 border-b border-border-subtle/50">
+<span class="font-body-md text-sm">Financial Times</span>
+<span class="bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">CONTRADICTS</span>
+</div>
+<div class="flex items-center justify-between py-2 border-b border-border-subtle/50">
+<span class="font-body-md text-sm">Dark Web Crawler</span>
+<span class="bg-red-100 text-red-800 text-[10px] px-2 py-0.5 rounded font-bold">ORIGINATES</span>
+</div>
+</div>
+</div>
+<!-- Graph Intelligence Card -->
+<div class="evidence-card bg-surface p-8 border border-border-subtle transition-all duration-300 md:col-span-2">
+<div class="flex justify-between items-start mb-8">
+<div>
+<div class="font-label-caps text-label-caps text-accent-bronze">MODULE 03: GRAPH INTELLIGENCE</div>
+<h3 class="font-headline-md text-headline-md text-primary mt-2">Network Propagation Analysis</h3>
+</div>
+<button class="flex items-center space-x-2 text-accent-bronze font-label-caps text-label-caps border-b border-accent-bronze pb-1">
+<span>EXPAND GRAPH</span>
+<span class="material-symbols-outlined text-sm">open_in_full</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="md:col-span-2 relative h-64 bg-surface-muted/50 rounded flex items-center justify-center border border-dashed border-border-subtle">
+<!-- Visual placeholder for a network graph -->
+<div class="absolute inset-0 flex items-center justify-center opacity-40">
+
+</div>
+<div class="z-10 text-center px-12">
+<div class="w-16 h-16 bg-primary rounded-full mx-auto mb-4 animate-pulse flex items-center justify-center">
+<span class="material-symbols-outlined text-white">hub</span>
+</div>
+<p class="font-label-caps text-[10px] uppercase tracking-widest">Coordinated Inauthentic Cluster Detected</p>
+</div>
+</div>
+<div class="flex flex-col justify-center space-y-6">
+<div>
+<span class="block font-label-caps text-[10px] opacity-60">VELOCITY</span>
+<span class="font-headline-md text-3xl">4.2k <span class="text-sm font-body-md">nodes/hr</span></span>
+</div>
+<div>
+<span class="block font-label-caps text-[10px] opacity-60">BOT-TO-HUMAN RATIO</span>
+<span class="font-headline-md text-3xl">12:1</span>
+</div>
+<div>
+<span class="block font-label-caps text-[10px] opacity-60">PRIMARY CLUSTER ORIGIN</span>
+<span class="font-body-md text-lg">AS-3491 (Cloud Cluster B)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- LLM Reasoning Card -->
+<div class="evidence-card bg-surface p-8 border border-border-subtle transition-all duration-300 md:col-span-2">
+<div class="flex items-center space-x-4 mb-6">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-accent-bronze">MODULE 04: LLM CONSTITUTIONAL ADJUDICATION</div>
+<div class="font-body-md text-xs opacity-60">Model: SENTINEL-EXPRESSO-V4</div>
+</div>
+</div>
+<div class="font-body-lg text-primary leading-relaxed bg-surface-muted/30 p-8 rounded border border-border-subtle/30">
+<p class="mb-4">"The analysis identifies a deliberate attempt to weaponize economic anxiety. The linguistic patterns do not match standard journalistic reporting styles; instead, they utilize high-valence emotional triggers ('liquidated', 'entirely', 'tuesday morning') to bypass logical critical filters. This specific phrasing structure has a 92% overlap with previous misinformation campaigns tracked during the 2022 regional election cycles."</p>
+<p class="italic text-on-surface-variant font-body-md">— Logical Inference Summary</p>
+</div>
+</div>
+</div>
+<!-- Timeline of Events Section -->
+<section class="mt-section-gap">
+<div class="flex items-center space-x-4 mb-12">
+<div class="h-px flex-1 bg-border-subtle"></div>
+<h2 class="font-headline-md text-headline-md text-primary">Forensic Timeline</h2>
+<div class="h-px flex-1 bg-border-subtle"></div>
+</div>
+<div class="space-y-12 max-w-2xl mx-auto border-l border-border-subtle pl-12 relative">
+<!-- Timeline Point 1 -->
+<div class="relative">
+<div class="absolute -left-[53px] top-1 w-2.5 h-2.5 rounded-full bg-accent-bronze border-4 border-surface-bright outline outline-1 outline-border-subtle"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1 block">04:12 UTC — ORIGIN</span>
+<h4 class="font-body-lg font-bold text-primary">Initial Inception</h4>
+<p class="font-body-md text-on-surface-variant">Post originates on low-authority forum (Node:8821a). Initial reach: 12 accounts.</p>
+</div>
+<!-- Timeline Point 2 -->
+<div class="relative">
+<div class="absolute -left-[53px] top-1 w-2.5 h-2.5 rounded-full bg-primary border-4 border-surface-bright outline outline-1 outline-border-subtle"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1 block">06:45 UTC — COORDINATION</span>
+<h4 class="font-body-lg font-bold text-primary">Cross-Platform Leap</h4>
+<p class="font-body-md text-on-surface-variant">Concurrent posting across 4 mainstream social platforms by synchronized 'Verified' bot-networks.</p>
+</div>
+<!-- Timeline Point 3 -->
+<div class="relative">
+<div class="absolute -left-[53px] top-1 w-2.5 h-2.5 rounded-full bg-error border-4 border-surface-bright outline outline-1 outline-border-subtle"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1 block">08:20 UTC — CRITICAL MASS</span>
+<h4 class="font-body-lg font-bold text-primary">SENTINEL Detection</h4>
+<p class="font-body-md text-on-surface-variant">Autonomous alert triggered as propagation velocity exceeded the 99th percentile of organic growth.</p>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Footer -->
+<footer class="w-full mt-section-gap bg-surface-base border-t border-border-subtle">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-section-gap max-w-container-max mx-auto">
+<div class="col-span-1">
+<div class="font-headline-xl text-headline-xl text-primary mb-4">SENTINEL</div>
+<p class="font-body-md text-on-surface-variant/70 text-sm">Forensic Intelligence Platform dedicated to the restoration of truth through multi-layered investigative rigor.</p>
+</div>
+<div>
+<h5 class="font-label-caps text-label-caps text-primary mb-6">RESOURCES</h5>
+<ul class="space-y-3">
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Methodology</a></li>
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">API Access</a></li>
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Ethics &amp; Bias Policy</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-label-caps text-label-caps text-primary mb-6">LEGAL</h5>
+<ul class="space-y-3">
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Privacy Policy</a></li>
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Terms of Service</a></li>
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Data Handling</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-label-caps text-label-caps text-primary mb-6">CONTACT LAB</h5>
+<ul class="space-y-3">
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Forensic Support</a></li>
+<li><a class="font-body-md text-sm text-on-surface-variant hover:text-accent-bronze transition-colors underline-offset-4 hover:underline" href="#">Threat Reporting</a></li>
+</ul>
+</div>
+</div>
+<div class="px-margin-desktop py-8 border-t border-border-subtle/50 text-center">
+<span class="font-label-caps text-[10px] tracking-widest text-on-surface-variant">© 2024 SENTINEL FORENSIC INTELLIGENCE. ALL RIGHTS RESERVED.</span>
+</div>
+</footer>
+<script>
+        // Simple micro-interaction for cards
+        document.querySelectorAll('.evidence-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Potential for dynamic data loading or animation start
+            });
+        });
+
+        // Expand Graph button logic
+        const expandBtn = document.querySelector('button:has(span:contains("EXPAND"))');
+        if(expandBtn) {
+            expandBtn.addEventListener('click', () => {
+                alert('Initializing Full Graph Resolution Interface...');
+            });
+        }
+    </script>
+</body></html>

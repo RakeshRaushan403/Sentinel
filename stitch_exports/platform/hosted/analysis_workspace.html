@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL | Forensic Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Design System Tokens & Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error": "#ffffff",
+                    "surface-tint": "#5f5e59",
+                    "on-primary-fixed-variant": "#474742",
+                    "accent-bronze": "#AC8752",
+                    "on-background": "#1c1c17",
+                    "surface-bright": "#fdf9f1",
+                    "surface-base": "#F4F0E8",
+                    "secondary": "#725a3e",
+                    "primary": "#040403",
+                    "surface": "#fdf9f1",
+                    "tertiary-fixed": "#f0e1c8",
+                    "inverse-on-surface": "#f4f0e8",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#c8c7be",
+                    "error": "#ba1a1a",
+                    "surface-variant": "#e6e2da",
+                    "on-tertiary-container": "#90846f",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#070400",
+                    "secondary-container": "#fbdab6",
+                    "on-tertiary-fixed": "#221b0b",
+                    "surface-muted": "#E8DFCF",
+                    "on-primary-fixed": "#1c1c18",
+                    "on-surface": "#1c1c17",
+                    "primary-container": "#1e1e1a",
+                    "surface-container-low": "#f7f3eb",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed-dim": "#d3c5ad",
+                    "on-error-container": "#93000a",
+                    "on-primary-container": "#878680",
+                    "border-subtle": "#D5C7AF",
+                    "primary-fixed": "#e5e2db",
+                    "surface-dim": "#dddad2",
+                    "surface-container-highest": "#e6e2da",
+                    "primary-fixed-dim": "#c9c6c0",
+                    "error-container": "#ffdad6",
+                    "on-tertiary": "#ffffff",
+                    "tertiary-container": "#241d0e",
+                    "background": "#fdf9f1",
+                    "outline": "#787770",
+                    "on-secondary-fixed": "#281803",
+                    "inverse-surface": "#31302b",
+                    "on-tertiary-fixed-variant": "#4f4633",
+                    "on-secondary-fixed-variant": "#584328",
+                    "surface-container-high": "#ece8e0",
+                    "text-main": "#2B2A27",
+                    "secondary-fixed": "#feddb9",
+                    "inverse-primary": "#c9c6c0",
+                    "on-secondary-container": "#765e41",
+                    "secondary-fixed-dim": "#e0c19e",
+                    "surface-container": "#f1ede5",
+                    "on-surface-variant": "#474740"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "32px",
+                    "unit": "8px",
+                    "margin-mobile": "24px",
+                    "margin-desktop": "64px",
+                    "section-gap": "120px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "body-lg": ["inter"],
+                    "headline-md": ["ebGaramond"],
+                    "label-caps": ["ibmPlexSans"],
+                    "headline-xl": ["ebGaramond"],
+                    "body-md": ["inter"],
+                    "label-md": ["inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .glass-panel {
+            background: rgba(244, 240, 232, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(213, 199, 175, 0.4);
+        }
+        .forensic-input {
+            border: none;
+            border-bottom: 1px solid #D5C7AF;
+            background: transparent;
+            transition: border-color 0.3s ease;
+        }
+        .forensic-input:focus {
+            outline: none;
+            border-bottom: 1px solid #AC8752;
+            box-shadow: none;
+        }
+        .node-pulse {
+            animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md selection:bg-accent-bronze/30 overflow-hidden">
+<!-- Top Navigation Bar (Shared Component) -->
+<nav class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md border-b border-border-subtle">
+<div class="flex justify-between items-center px-margin-desktop py-unit max-w-container-max mx-auto h-20">
+<div class="flex items-center gap-12">
+<span class="font-headline-xl text-headline-xl tracking-tighter text-primary">SENTINEL</span>
+<div class="hidden md:flex gap-gutter">
+<a class="font-label-caps text-label-caps text-primary border-b border-primary pb-1" href="#">Analyze</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Architecture</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Evidence</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Research</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary cursor-pointer">terminal</span>
+<button class="bg-primary text-on-primary px-6 py-3 font-label-caps text-label-caps rounded-lg hover:opacity-90 active:scale-[0.99] transition-all">
+                    Start Investigation
+                </button>
+</div>
+</div>
+</nav>
+<!-- Sidebar & Workspace Grid -->
+<main class="flex h-screen pt-20 overflow-hidden">
+<!-- Side Navigation Bar (Shared Component) -->
+<aside class="h-screen w-80 sticky top-0 left-0 bg-surface-muted border-r border-border-subtle flex flex-col p-unit space-y-gutter shrink-0">
+<div class="px-4 py-6">
+<h2 class="font-headline-md text-headline-md text-primary">Case #8821</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">Forensic Analysis Mode</p>
+</div>
+<nav class="flex-1 space-y-2 px-2">
+<a class="flex items-center gap-4 p-4 bg-primary text-on-primary rounded-lg transition-opacity active:opacity-90" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-caps text-label-caps">Article Metadata</span>
+</a>
+<a class="flex items-center gap-4 p-4 text-on-surface-variant hover:bg-surface-variant/50 hover:translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">source</span>
+<span class="font-label-caps text-label-caps">Source Info</span>
+</a>
+<a class="flex items-center gap-4 p-4 text-on-surface-variant hover:bg-surface-variant/50 hover:translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-caps text-label-caps">Forensic Logs</span>
+</a>
+<a class="flex items-center gap-4 p-4 text-on-surface-variant hover:bg-surface-variant/50 hover:translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="font-label-caps text-label-caps">Chain of Custody</span>
+</a>
+<a class="flex items-center gap-4 p-4 text-on-surface-variant hover:bg-surface-variant/50 hover:translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">ios_share</span>
+<span class="font-label-caps text-label-caps">Export</span>
+</a>
+</nav>
+<div class="p-4 mt-auto">
+<button class="w-full py-4 border border-primary font-label-caps text-label-caps hover:bg-primary hover:text-on-primary transition-colors">
+                    New Analysis
+                </button>
+</div>
+</aside>
+<!-- Main Forensic Canvas -->
+<section class="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-background">
+<!-- Left: Investigation Inputs -->
+<div class="flex flex-col border-r border-border-subtle p-margin-desktop overflow-y-auto scrollbar-hide">
+<header class="mb-gutter">
+<span class="font-label-caps text-label-caps text-accent-bronze">Forensic Inputs / Layer 01</span>
+<h1 class="font-headline-md text-headline-md text-primary mt-2">Content Submission</h1>
+</header>
+<div class="space-y-gutter">
+<!-- Article Text Area -->
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Primary Article Content</label>
+<textarea class="w-full h-64 p-6 bg-surface-base border border-border-subtle rounded-lg font-body-md text-body-md focus:border-accent-bronze focus:ring-1 focus:ring-accent-bronze transition-all resize-none placeholder:text-outline/50" placeholder="Paste the full article text for forensic semantic analysis..."></textarea>
+</div>
+<!-- Media Upload Slot -->
+<div class="grid grid-cols-2 gap-gutter">
+<div class="group relative flex flex-col items-center justify-center h-48 border-2 border-dashed border-border-subtle rounded-xl bg-surface-muted/30 hover:bg-surface-muted/50 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">image</span>
+<span class="font-label-caps text-label-caps mt-4 text-on-surface-variant">Upload Image</span>
+</div>
+<div class="group relative flex flex-col items-center justify-center h-48 border-2 border-dashed border-border-subtle rounded-xl bg-surface-muted/30 hover:bg-surface-muted/50 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">movie</span>
+<span class="font-label-caps text-label-caps mt-4 text-on-surface-variant">Upload Video</span>
+</div>
+</div>
+<!-- Metadata Fields -->
+<div class="grid grid-cols-2 gap-gutter pt-gutter">
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Publisher / domain</label>
+<input class="forensic-input py-3 font-body-md" placeholder="e.g. news-network.org" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Author identification</label>
+<input class="forensic-input py-3 font-body-md" placeholder="Verified / Anonymous" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Publication date</label>
+<input class="forensic-input py-3 font-body-md" type="date"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Source reliability score</label>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex-1 h-1 bg-border-subtle relative">
+<div class="absolute inset-y-0 left-0 bg-accent-bronze w-3/4"></div>
+</div>
+<span class="font-label-caps text-label-caps text-accent-bronze">75%</span>
+</div>
+</div>
+</div>
+<div class="pt-margin-desktop pb-unit">
+<button class="w-full bg-primary text-on-primary py-6 rounded-lg font-label-caps text-label-caps text-[16px] tracking-widest hover:bg-primary-container active:scale-[0.98] transition-all shadow-xl flex items-center justify-center gap-4 group">
+                            Run Full Investigation
+                            <span class="material-symbols-outlined transition-transform group-hover:translate-x-2">arrow_right_alt</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right: Live Evidence Preview -->
+<div class="relative bg-surface-base flex flex-col p-margin-desktop overflow-hidden">
+<header class="flex justify-between items-start mb-gutter z-10">
+<div>
+<span class="font-label-caps text-label-caps text-accent-bronze">Real-time Visualization / Layer 02</span>
+<h2 class="font-headline-md text-headline-md text-primary mt-2">Evidence Graph Preview</h2>
+</div>
+<div class="flex gap-2">
+<button class="p-2 border border-border-subtle rounded hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined">zoom_in</span></button>
+<button class="p-2 border border-border-subtle rounded hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined">refresh</span></button>
+</div>
+</header>
+<!-- Dynamic Graph Visualization Placeholder -->
+<div class="relative flex-1 rounded-2xl bg-surface-muted/20 border border-border-subtle overflow-hidden flex items-center justify-center">
+
+<!-- SVG Overlay for Graph Nodes (Mock Representation) -->
+<svg class="w-full h-full relative z-10" viewbox="0 0 800 600">
+<!-- Connecting Lines -->
+<line opacity="0.4" stroke="#AC8752" stroke-dasharray="4" stroke-width="1" x1="400" x2="250" y1="300" y2="150"></line>
+<line opacity="0.4" stroke="#AC8752" stroke-dasharray="4" stroke-width="1" x1="400" x2="550" y1="300" y2="150"></line>
+<line opacity="0.4" stroke="#AC8752" stroke-dasharray="4" stroke-width="1" x1="400" x2="400" y1="300" y2="500"></line>
+<!-- Nodes -->
+<g class="node-pulse" style="animation-delay: 0s">
+<circle cx="400" cy="300" fill="#040403" r="12"></circle>
+<circle cx="400" cy="300" fill="none" opacity="0.2" r="24" stroke="#AC8752" stroke-width="1"></circle>
+</g>
+<g class="node-pulse" style="animation-delay: 0.5s">
+<circle cx="250" cy="150" fill="#AC8752" r="8"></circle>
+</g>
+<g class="node-pulse" style="animation-delay: 1.2s">
+<circle cx="550" cy="150" fill="#AC8752" r="8"></circle>
+</g>
+<g class="node-pulse" style="animation-delay: 0.8s">
+<circle cx="400" cy="500" fill="#AC8752" r="8"></circle>
+</g>
+</svg>
+<!-- Legend Overlay -->
+<div class="absolute bottom-6 left-6 p-4 glass-panel rounded-lg space-y-3">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="font-label-caps text-label-caps text-[10px]">Primary Entity</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-accent-bronze"></div>
+<span class="font-label-caps text-label-caps text-[10px]">Semantic Claim</span>
+</div>
+</div>
+</div>
+<!-- Module Status Indicators -->
+<div class="mt-gutter grid grid-cols-4 gap-4 z-10">
+<div class="p-4 bg-white border border-border-subtle rounded-lg flex flex-col gap-2">
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">Multimodal</span>
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+<span class="font-label-md text-label-md font-semibold">Active</span>
+</div>
+</div>
+<div class="p-4 bg-white border border-border-subtle rounded-lg flex flex-col gap-2">
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">Claim Extractor</span>
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+<span class="font-label-md text-label-md font-semibold">Ready</span>
+</div>
+</div>
+<div class="p-4 bg-white border border-border-subtle rounded-lg flex flex-col gap-2">
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">Knowledge Graph</span>
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-accent-bronze"></div>
+<span class="font-label-md text-label-md font-semibold">Scanning</span>
+</div>
+</div>
+<div class="p-4 bg-white border border-border-subtle rounded-lg flex flex-col gap-2 opacity-50">
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">LLM Verifier</span>
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></div>
+<span class="font-label-md text-label-md font-semibold">Standby</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="w-full bg-surface-base border-t border-border-subtle z-50 relative">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-12 max-w-container-max mx-auto">
+<div class="col-span-1 md:col-span-2">
+<span class="font-headline-xl text-headline-xl text-primary">SENTINEL</span>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-4 max-w-md uppercase tracking-wider">Forensic intelligence platform for a post-truth era.</p>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-8 opacity-60">© 2024 SENTINEL FORENSIC INTELLIGENCE. ALL RIGHTS RESERVED.</p>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-label-caps text-primary font-bold">Protocol</span>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-accent-bronze transition-colors" href="#">Ethics &amp; Bias</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-accent-bronze transition-colors" href="#">Methodology</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-accent-bronze transition-colors" href="#">API Access</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-label-caps text-primary font-bold">Contact</span>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-accent-bronze transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-accent-bronze transition-colors" href="#">Contact Lab</a>
+<div class="flex gap-4 mt-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">share</span>
+</div></div></div></footer></body></html>
